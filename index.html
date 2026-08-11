@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa Mental - Escola Estadual Do Campo Castelo Branco</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top center, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --primary-accent: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --highlight-purple: #c084fc;
+      --highlight-blue: #38bdf8;
+      --highlight-pink: #f472b6;
+      --highlight-green: #34d399;
+      --highlight-yellow: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 40px 20px 80px;
+      margin: 0;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .mindmap-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    /* Barra de Ações Supensa */
+    .action-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .btn-print {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-print:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    /* Cabeçalho Principal */
+    .central-header {
+      background: var(--primary-accent);
+      border-radius: 24px;
+      padding: 45px 25px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(99, 102, 241, 0.25);
+      margin-bottom: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .central-header::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .central-header h1 {
+      margin: 0;
+      font-size: 2.6em;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .central-header p {
+      margin: 12px 0 0 0;
+      color: #e0f2fe;
+      font-weight: 500;
+      font-size: 1.15em;
+    }
+
+    /* Grid do Mapa Mental */
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 24px;
+    }
+
+    /* Cards */
+    .mind-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    .mind-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(192, 132, 252, 0.4);
+      box-shadow: 0 18px 40px rgba(124, 58, 237, 0.2);
+    }
+
+    .mind-card.bonus-card {
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .mind-card.bonus-card:hover {
+      border-color: rgba(52, 211, 153, 0.7);
+      box-shadow: 0 18px 40px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Títulos dos Cards */
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25em;
+      font-weight: 700;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 14px;
+    }
+
+    .card-icon {
+      font-size: 1.2em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Sub-ramos */
+    .sub-branch {
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 3px solid var(--highlight-purple);
+      border-radius: 0 12px 12px 0;
+      padding: 16px;
+    }
+
+    .sub-branch.alt-color { border-left-color: var(--highlight-blue); }
+    .sub-branch.pink-color { border-left-color: var(--highlight-pink); }
+    .sub-branch.green-color { border-left-color: var(--highlight-green); }
+    .sub-branch.yellow-color { border-left-color: var(--highlight-yellow); }
+
+    .sub-branch h4 {
+      margin: 0 0 8px 0;
+      color: var(--highlight-blue);
+      font-size: 1.05em;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sub-branch p, .sub-branch ul {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95em;
+    }
+
+    .sub-branch ul {
+      padding-left: 18px;
+    }
+
+    .sub-branch li {
+      margin-bottom: 6px;
+    }
+
+    .sub-branch li:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-branch li strong {
+      color: #f1f5f9;
+    }
+
+    /* Badges */
+    .badge {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.7em;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge.green-badge {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    /* Card Final */
+    .final-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      text-align: center;
+      padding: 35px;
+    }
+
+    .final-card .card-title {
+      justify-content: center;
+      border-bottom: none;
+    }
+
+    .quote-box {
+      font-style: italic;
+      color: #e2e8f0;
+      font-size: 1.15em;
+      line-height: 1.7;
+      max-width: 850px;
+      margin: 10px auto 0 auto;
+      font-weight: 300;
+    }
+
+    /* Campos Editáveis */
+    [contenteditable="true"] {
+      border-radius: 4px;
+      padding: 2px 4px;
+      outline: none;
+    }
+
+    [contenteditable="true"]:hover {
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+
+    [contenteditable="true"]:focus {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 2px var(--highlight-blue);
+      cursor: text;
+    }
+
+    /* Animação */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Regras de Impressão (PDF) */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      .action-bar { display: none; }
+      .mind-card {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .central-header {
+        background: #1e1b4b;
+        color: #ffffff;
+      }
+      .sub-branch {
+        background: #ffffff;
+        border-left-width: 4px;
+      }
+      .sub-branch p, .sub-branch ul { color: #334155; }
+      .card-title, .sub-branch h4 { color: #0f172a; }
+      .quote-box { color: #1e293b; }
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .nodes-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .central-header h1 {
+        font-size: 1.8em;
+      }
+
+      body {
+        padding: 20px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="mindmap-wrapper">
+
+  <div class="action-bar">
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+  </div>
+
+  <header class="central-header">
+    <h1 contenteditable="true">Escola Estadual Do Campo Castelo Branco</h1>
+    <p contenteditable="true">🧠 Mapa Mental: Panorama Institucional, Pedagógico e Convivência Escolar</p>
+  </header>
+
+  <main class="nodes-grid">
+
+    <section class="mind-card">
+      <div class="card-title">
+        <span class="card-icon">📍</span>
+        <span contenteditable="true">1. Identificação e Estrutura Geral</span>
+      </div>
+
+      <div class="sub-branch">
+        <h4>Comunidade e Localização</h4>
+        <p contenteditable="true">Localizada no ambiente do campo, na <strong>Comunidade de Vista Alegre</strong>, município de <strong>Coronel Vivida - PR</strong>. Desempenha um papel fundamental no fortalecimento da educação rural de alta qualidade.</p>
+      </div>
+
+      <div class="sub-branch alt-color">
+        <h4>Modalidade de Ensino</h4>
+        <p contenteditable="true">Atendimento estruturado em regime de <strong>Jornada Ampliada / Tempo Integral</strong>, com foco no desenvolvimento integral e cidadão dos estudantes.</p>
+      </div>
+    </section>
+
+    <section class="mind-card">
+      <div class="card-title">
+        <span class="card-icon">🗓️</span>
+        <span contenteditable="true">2. Funcionamento do Tempo Integral</span>
+      </div>
+
+      <div class="sub-branch pink-color">
+        <h4>
+          Organização Semanal 
+          <span class="badge">Terças e Quintas</span>
+        </h4>
+        <p contenteditable="true">As atividades em tempo integral concentram-se em dois dias na semana: <strong>terças e quintas-feiras</strong>, otimizando o aproveitamento dos alunos.</p>
+      </div>
+
+      <div class="sub-branch">
+        <h4>Objetivos da Rotina Estendida</h4>
+        <ul>
+          <li contenteditable="true"><strong>Aprofundamento Pedagógico:</strong> Tempo expandido para fixação e consolidação de conteúdos.</li>
+          <li contenteditable="true"><strong>Práticas de Laboratório:</strong> Experimentos práticos e estudos dirigidos.</li>
+          <li contenteditable="true"><strong>Espaço Seguro:</strong> Permanência saudável que apoia a comunidade e as famílias.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mind-card bonus-card">
+      <div class="card-title">
+        <span class="card-icon">🏖️</span>
+        <span contenteditable="true">3. Frequência Escolar & Dispensa do "Se Liga"</span>
+      </div>
+
+      <div class="sub-branch green-color">
+        <h4>
+          Assiduidade e Incentivo
+          <span class="badge green-badge">Zero Faltas</span>
+        </h4>
+        <p contenteditable="true">Quem mantém <strong>100% de frequência</strong> durante o ano letivo conquista uma grande recompensa no encerramento das aulas!</p>
+      </div>
+
+      <div class="sub-branch yellow-color">
+        <h4>Dispensa do Programa "Se Liga" em Dezembro</h4>
+        <ul>
+          <li contenteditable="true"><strong>Descanso Antecipado:</strong> Alunos assíduos não precisam frequentar o reforço/recuperação do programa <strong>Se Liga</strong> em dezembro.</li>
+          <li contenteditable="true"><strong>Férias Garantidas:</strong> Presença total garante liberação direta para aproveitar as férias mais cedo!</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mind-card">
+      <div class="card-title">
+        <span class="card-icon">🤝</span>
+        <span contenteditable="true">4. Relações Interpessoais e Corpo Docente</span>
+      </div>
+
+      <div class="sub-branch alt-color">
+        <h4>Perfil dos Professores e Equipe</h4>
+        <p contenteditable="true">Equipe altamente qualificada que se destaca pelo atendimento <strong>educado, gentil, atencioso e acessível</strong>.</p>
+      </div>
+
+      <div class="sub-branch pink-color">
+        <h4>Cultura de Respeito e Acolhimento</h4>
+        <ul>
+          <li contenteditable="true"><strong>Igualdade e Afeto:</strong> Tratamento justo, igualitário e humanizado para cada estudante.</li>
+          <li contenteditable="true"><strong>Apoio Socioemocional:</strong> Vínculo forte entre escola, alunos e comunidade.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mind-card">
+      <div class="card-title">
+        <span class="card-icon">🍎</span>
+        <span contenteditable="true">5. Bem-Estar: Higiene e Alimentação</span>
+      </div>
+
+      <div class="sub-branch">
+        <h4>Limpeza e Organização</h4>
+        <p contenteditable="true">Ambiente escolar impecável. Salas de aula, pátios e banheiros mantidos sob <strong>rigoroso padrão de higiene</strong>.</p>
+      </div>
+
+      <div class="sub-branch alt-color">
+        <h4>Alimentação Escolar (Merenda)</h4>
+        <p contenteditable="true">Cardápio nutritivo, bem balanceado e saboroso, garantindo energia e saúde aos estudantes.</p>
+      </div>
+    </section>
+
+    <section class="mind-card">
+      <div class="card-title">
+        <span class="card-icon">📚</span>
+        <span contenteditable="true">6. Matriz Curricular e Inovação</span>
+      </div>
+
+      <div class="sub-branch pink-color">
+        <h4>Base Nacional Comum Curricular</h4>
+        <ul>
+          <li contenteditable="true"><strong>Disciplinas Fundamentais:</strong> Foco em Língua Portuguesa, Matemática e Educação Física.</li>
+          <li contenteditable="true"><strong>Projeto de Vida:</strong> Componente central para orientação e planos futuros dos jovens.</li>
+        </ul>
+      </div>
+
+      <div class="sub-branch">
+        <h4>Componentes Regionais do Paraná</h4>
+        <ul>
+          <li contenteditable="true">História do Paraná</li>
+          <li contenteditable="true">Geografia do Paraná</li>
+          <li contenteditable="true">Artes do Paraná</li>
+        </ul>
+      </div>
+
+      <div class="sub-branch alt-color">
+        <h4>Aulas Práticas e Eletivas</h4>
+        <p contenteditable="true">Oferta de <strong>Eletivas de Química</strong> combinadas com sessões interativas de <strong>Práticas Experimentais</strong>.</p>
+      </div>
+    </section>
+
+    <section class="mind-card final-card">
+      <div class="card-title">
+        <span class="card-icon">💙</span>
+        <span contenteditable="true">7. Síntese da Comunidade Escolar</span>
+      </div>
+      <div class="quote-box" contenteditable="true">
+        "A Escola Estadual Do Campo Castelo Branco destaca-se como um centro de excelência, onde o respeito humano, a valorização da assiduidade, a qualidade do ensino e o cuidado com a infraestrutura criam um ambiente verdadeiramente transformador."
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+</body>
+</html>
